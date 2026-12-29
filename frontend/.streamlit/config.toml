@@ -1,0 +1,7 @@
+[client]
+# 去掉右上角的 Deploy 菜单（Streamlit 自带的部署推广）
+toolbarMode = "viewer"
+
+[browser]
+# 不向 Streamlit 上报使用统计
+gatherUsageStats = false
