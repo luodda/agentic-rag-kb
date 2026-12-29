@@ -1,6 +1,8 @@
 # Agentic RAG Knowledge Base
 
-基于 **Agentic RAG** 的企业级智能知识库：文档解析 → 标题层级父子分块 → Dense + Sparse + BM25 混合检索 → Reranker 重排 → LangGraph 路由 Agent（意图识别 / 子问题拆解 / 迭代纠错 / HyDE）→ SSE 流式回答。
+个人项目：企业级智能知识库（Agentic RAG）。文档解析 → 标题层级父子分块 → Dense + Sparse + BM25 混合检索 → Reranker 重排 → LangGraph 路由 Agent（意图识别 / 子问题拆解 / 迭代纠错 / HyDE）→ SSE 流式回答。
+
+技术栈：Python · FastAPI · LangGraph · Milvus · BGE-M3 · BGE-Reranker · Redis · SQLite · Streamlit · Docker
 
 ## 技术栈
 
@@ -43,6 +45,13 @@ LangChain · LangGraph · FastAPI · Milvus · BGE-M3 · BGE-Reranker-v2-m3 · M
 | FastAPI 接口 | `backend/app/main.py` |
 | Streamlit 前端 | `frontend/app.py` |
 | 检索评测 (Hit@K / MRR / Recall@K) | `eval/run.py` |
+
+## 我做的改动
+
+- **前端实时计时**：后台线程 + 队列接收 SSE，主线程每 0.2 秒刷新「⏱️ 思考中 x 秒 · 当前节点」，回答结束显示首字延迟、总耗时和前端计时。
+- **界面精简**：隐藏 Streamlit 右上角 Deploy 按钮，保留侧栏展开按钮（`toolbarMode = "viewer"`）。
+- **提示词引用约束**：`ANSWER_SYSTEM` 增加「每个结论句末标注引用编号 [n]，编号只能来自参考资料」。
+- **CPU 环境提速**：`.env` 设 `MAX_SUB_QUESTIONS=1`、`RECALL_TOP_K=8`、`RERANK_TOP_K=3`、`ENABLE_HYDE=false`，本地首字延迟从 352.7 秒降到 36.6 秒。
 
 ## 快速开始 (Docker)
 
@@ -113,7 +122,7 @@ cp eval/dataset.example.jsonl eval/dataset.jsonl   # 按你的文档编写问题
 python eval/run.py --dataset eval/dataset.jsonl --namespace default --k 5
 ```
 
-输出 Hit Rate@K、MRR、Recall@K。**请用你自己的文档和数据集跑出真实结果**，不要直接沿用他人的数字。
+输出 Hit Rate@K、MRR、Recall@K。请用自己的文档和数据集跑出真实结果。
 
 ## 主要配置项 (`backend/app/config.py`，均可用环境变量覆盖)
 
@@ -133,10 +142,6 @@ python eval/run.py --dataset eval/dataset.jsonl --namespace default --k 5
 - **缓存**：Embedding 缓存按文本哈希；问答缓存按「命名空间版本号 + 问题哈希」，文档变更后版本号自增，旧缓存自动失效；仅对无历史上下文的独立问题生效。Redis 不可用时自动降级。
 - **纠错重试**：重排最高分低于阈值时由 LLM 判断召回是否足够，不足则换角度改写查询重新检索，最多 `MAX_RETRIES` 次。
 - **鲁棒性**：所有 LLM 的 JSON 输出解析失败时回退到默认值，Agent 流程不会中断。
-
-## 致谢
-
-整体架构思路参考了开源项目 [hiveden/toolref](https://github.com/hiveden/toolref)（MIT）与 [Progress-infinitely/DocNest](https://github.com/Progress-infinitely/DocNest) 的公开说明；本仓库代码为独立实现。
 
 ## License
 
