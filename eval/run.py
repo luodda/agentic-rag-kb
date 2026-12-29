@@ -36,6 +36,7 @@ def main():
             json={"query": it["question"], "namespace": args.namespace},
             headers=headers,
             timeout=300,
+            trust_env=False,  # 本机地址不走系统代理(Clash 会把 localhost 转成 502)
         )
         r.raise_for_status()
         texts = [c["text"] for c in r.json()["contexts"]][: args.k]

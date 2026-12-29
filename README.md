@@ -117,9 +117,10 @@ SSE 事件：`status`（Agent 每一步进度）→ `token`（增量文本）→
 
 ## 评测
 
+## 评测
+
 ```bash
-cp eval/dataset.example.jsonl eval/dataset.jsonl   # 按你的文档编写问题与期望命中的关键片段
-python eval/run.py --dataset eval/dataset.jsonl --namespace default --k 5
+python eval/run.py --dataset eval/dataset.jsonl --namespace nanbo --k 5
 ```
 
 输出 Hit Rate@K、MRR、Recall@K。请用自己的文档和数据集跑出真实结果。
